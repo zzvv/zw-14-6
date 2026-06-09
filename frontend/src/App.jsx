@@ -5,6 +5,7 @@ import Dashboard from './pages/Dashboard'
 import PositionList from './pages/PositionList'
 import PositionForm from './pages/PositionForm'
 import CandidateList from './pages/CandidateList'
+import CandidateForm from './pages/CandidateForm'
 import CandidateDetail from './pages/CandidateDetail'
 import InterviewList from './pages/InterviewList'
 import InterviewForm from './pages/InterviewForm'
@@ -19,6 +20,7 @@ function App() {
           <Route path="positions" element={<PositionList />} />
           <Route path="positions/new" element={<PositionForm />} />
           <Route path="candidates" element={<CandidateList />} />
+          <Route path="candidates/new" element={<CandidateForm />} />
           <Route path="candidates/:id" element={<CandidateDetail />} />
           <Route path="interviews" element={<InterviewList />} />
           <Route path="interviews/new" element={<InterviewForm />} />

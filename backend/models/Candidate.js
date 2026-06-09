@@ -26,6 +26,13 @@ const candidateSchema = new mongoose.Schema({
   availability: { type: String, enum: ['随时到岗', '一周内', '一个月内', '需协商'] },
   skills: [{ type: String }],
   source: { type: String, enum: ['官网投递', 'BOSS直聘', '智联招聘', '猎聘', '拉勾网', '内推', '猎头', '人才库激活', '其他'], default: '官网投递' },
+  sources: [{
+    source: { type: String, enum: ['官网投递', 'BOSS直聘', '智联招聘', '猎聘', '拉勾网', '内推', '猎头', '人才库激活', '其他'], required: true },
+    referrer: { type: String },
+    positionId: { type: mongoose.Schema.Types.ObjectId, ref: 'Position' },
+    positionName: { type: String },
+    addedAt: { type: Date, default: Date.now }
+  }],
   referrer: { type: String },
   resumeUrl: { type: String },
   currentStage: { type: String, default: '简历筛选' },

@@ -38,6 +38,85 @@ router.get('/:id', async (req, res) => {
   }
 });
 
+router.post('/check-duplicate', async (req, res) => {
+  try {
+    const { name, phone, excludeId } = req.body;
+    if (!name || !phone) {
+      return res.status(400).json({ success: false, message: '姓名和手机号不能为空' });
+    }
+    const filter = { name, phone };
+    if (excludeId) {
+      filter._id = { $ne: excludeId };
+    }
+    const duplicates = await Candidate.find(filter)
+      .select('_id candidateNo name phone source sources positionId positionName currentStage flowStatus createdAt')
+      .sort({ createdAt: 1 });
+    res.json({ success: true, data: duplicates, hasDuplicate: duplicates.length > 0 });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+router.post('/merge/:targetId', async (req, res) => {
+  try {
+    const targetId = req.params.targetId;
+    const newSourceData = req.body;
+
+    const target = await Candidate.findById(targetId);
+    if (!target) {
+      return res.status(404).json({ success: false, message: '目标候选人不存在' });
+    }
+
+    const sourceEntry = {
+      source: newSourceData.source || target.source,
+      referrer: newSourceData.referrer,
+      positionId: newSourceData.positionId,
+      positionName: newSourceData.positionName,
+      addedAt: new Date()
+    };
+
+    if (!target.sources || target.sources.length === 0) {
+      target.sources = [{
+        source: target.source,
+        referrer: target.referrer,
+        positionId: target.positionId,
+        positionName: target.positionName,
+        addedAt: target.createdAt
+      }];
+    }
+
+    const exists = target.sources.some(
+      s => s.source === sourceEntry.source &&
+           String(s.positionId) === String(sourceEntry.positionId)
+    );
+
+    if (!exists) {
+      target.sources.push(sourceEntry);
+    }
+
+    const fieldsToUpdate = [
+      'email', 'gender', 'age', 'currentCompany', 'currentPosition',
+      'education', 'experienceYears', 'expectedSalaryMin', 'expectedSalaryMax',
+      'availability', 'skills', 'resumeUrl', 'tags'
+    ];
+    fieldsToUpdate.forEach(field => {
+      if (newSourceData[field] !== undefined && newSourceData[field] !== null && newSourceData[field] !== '') {
+        if (Array.isArray(newSourceData[field])) {
+          const merged = [...new Set([...(target[field] || []), ...newSourceData[field]])];
+          target[field] = merged;
+        } else if (!target[field]) {
+          target[field] = newSourceData[field];
+        }
+      }
+    });
+
+    await target.save();
+    res.json({ success: true, data: target, message: '合并成功' });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 router.post('/', async (req, res) => {
   try {
     const doc = new Candidate(req.body);
@@ -45,6 +124,13 @@ router.post('/', async (req, res) => {
       stage: '简历筛选',
       status: '待处理',
       enteredAt: new Date()
+    }];
+    doc.sources = [{
+      source: doc.source,
+      referrer: doc.referrer,
+      positionId: doc.positionId,
+      positionName: doc.positionName,
+      addedAt: new Date()
     }];
     await doc.save();
     res.status(201).json({ success: true, data: doc });

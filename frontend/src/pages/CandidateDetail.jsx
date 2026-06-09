@@ -301,6 +301,51 @@ export default function CandidateDetail() {
             </div>
           </div>
         )}
+
+        <div className="mt-6">
+          <p className="text-sm font-medium text-gray-700 mb-3">来源渠道记录</p>
+          <div className="space-y-2">
+            {(() => {
+              const sources =
+                Array.isArray(candidate.sources) && candidate.sources.length > 0
+                  ? candidate.sources
+                  : [
+                      {
+                        source: candidate.source,
+                        referrer: candidate.referrer,
+                        positionName: candidate.positionName,
+                        addedAt: candidate.createdAt,
+                      },
+                    ]
+              return sources.map((s, idx) => (
+                <div
+                  key={idx}
+                  className="flex items-center gap-3 rounded-lg border border-gray-100 bg-gray-50 px-4 py-3"
+                >
+                  <span className="inline-flex rounded-full bg-indigo-100 px-2.5 py-1 text-xs font-medium text-indigo-700">
+                    {s.source || '未知来源'}
+                  </span>
+                  {s.positionName && (
+                    <span className="text-sm text-gray-600">
+                      应聘：{s.positionName}
+                    </span>
+                  )}
+                  {s.referrer && (
+                    <span className="text-sm text-gray-500">推荐人：{s.referrer}</span>
+                  )}
+                  <span className="ml-auto text-xs text-gray-400">
+                    录入时间：{formatDate(s.addedAt)}
+                  </span>
+                </div>
+              ))
+            })()}
+          </div>
+          {candidate.createdAt && (
+            <p className="mt-2 text-xs text-gray-400">
+              最早录入时间：{formatDate(candidate.createdAt)}
+            </p>
+          )}
+        </div>
       </div>
 
       <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
